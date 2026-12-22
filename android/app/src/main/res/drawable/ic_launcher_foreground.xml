@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- lime football with a navy pentagon and seams -->
+    <path android:fillColor="#B8F36B"
+        android:pathData="M54,30a24,24 0 1,0 0.01,0z" />
+    <path android:strokeColor="#071426" android:strokeWidth="2.6"
+        android:pathData="M54,45L54,30M62.56,51.22L76.83,46.58M59.29,61.28L68.11,73.42M48.71,61.28L39.89,73.42M45.44,51.22L31.17,46.58" />
+    <path android:fillColor="#071426"
+        android:pathData="M54,45L62.56,51.22L59.29,61.28L48.71,61.28L45.44,51.22Z" />
+</vector>

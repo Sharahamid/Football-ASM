@@ -17,3 +17,7 @@ Progress is saved in the browser on the device you play on.
 
 - Club and national team names and stadiums are real. Player names are made up, except a few in the starting Barcelona squad.
 - No club badges or logos are used. Teams are shown with simple colour circles.
+
+## Android app
+
+Each change to the game builds an Android app (APK) on GitHub. Download the newest `Football-ASM.apk` from the **Releases** section of this repository, open it on an Android phone and allow installing from this source when the phone asks.
