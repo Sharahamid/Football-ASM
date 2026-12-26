@@ -16,8 +16,22 @@ android {
         versionName "1.0.${runNumber}"
     }
 
+    signingConfigs {
+        debug {
+            // Permanent app key (GitHub secret APP_KEYSTORE). Without it, Gradle's own debug key is used.
+            def ks = System.getenv('APP_KEYSTORE_FILE')
+            if (ks && file(ks).exists()) {
+                storeFile file(ks)
+                storePassword 'android'
+                keyAlias 'androiddebugkey'
+                keyPassword 'android'
+            }
+        }
+    }
+
     buildTypes {
         debug {
+            signingConfig signingConfigs.debug
             debuggable false
         }
     }

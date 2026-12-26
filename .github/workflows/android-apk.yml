@@ -32,6 +32,18 @@ jobs:
           mkdir -p android/app/src/main/assets
           cp index.html android/app/src/main/assets/index.html
 
+      - name: Use the permanent app key
+        env:
+          APP_KEYSTORE: ${{ secrets.APP_KEYSTORE }}
+        run: |
+          if [ -n "$APP_KEYSTORE" ]; then
+            echo "$APP_KEYSTORE" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/footballasm.keystore"
+            echo "APP_KEYSTORE_FILE=$RUNNER_TEMP/footballasm.keystore" >> "$GITHUB_ENV"
+            echo "KEY_NOTE=Signed with the permanent app key, so later updates install over this one." >> "$GITHUB_ENV"
+          else
+            echo "KEY_NOTE=Signed with a temporary key. Uninstall the old app before installing this one." >> "$GITHUB_ENV"
+          fi
+
       - name: Build the APK
         working-directory: android
         run: gradle assembleDebug --no-daemon --stacktrace
@@ -51,5 +63,7 @@ jobs:
           name: Football ASM v1.0.${{ github.run_number }}
           body: |
             Android app for Football ASM. Download Football-ASM.apk below and open it on your Android phone to install.
+
+            ${{ env.KEY_NOTE }}
           files: Football-ASM.apk
           make_latest: true
