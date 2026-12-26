@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071426">
 <title>Football ASM</title>
 <meta name="claude:search" content="Football ASM is a football manager game that runs in the browser. You pick a club or a national team, set the formation and starting eleven on a top-down pitch, buy and sell players, and play matches with live minute-by-minute commentary through a full league season or an international tournament. Dark navy and lime styling, like a soccer career or sports management simulator.">
@@ -165,6 +165,51 @@ td.i.up{border-left-color:var(--lime)}td.i.dn{border-left-color:var(--red)}
 .mst span{text-align:center;color:var(--muted);font-size:12px}
 .mst b{font-variant-numeric:tabular-nums}
 .sumbig{font-size:19px;font-weight:900;line-height:1.25;margin:2px 0 8px}
+/* starting eleven / substitutes lists */
+.xl{display:flex;flex-direction:column}
+.xr{display:flex;align-items:center;gap:9px;padding:6px 2px;border:0;border-bottom:1px solid #1f3650;background:none;color:inherit;text-align:left;width:100%;min-height:40px;border-radius:0}
+.xr:last-child{border-bottom:0}
+.xr .ps{flex:none;width:40px;font-size:11px;font-weight:800;color:var(--lime);letter-spacing:.3px}
+.xr .nm{flex:1;font-size:13px}
+.xr b{flex:none;font-size:13.5px;font-variant-numeric:tabular-nums}
+.xr b.bad{color:var(--amber)}.xr b.awful{color:var(--red)}
+.xr.sel{background:#b8f36b1a;box-shadow:inset 3px 0 0 var(--lime)}
+.xr.inj{opacity:.6}
+.xs{display:grid;gap:4px 16px}
+@media(min-width:520px){.xs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.xs h4,.gh{margin:6px 0 2px;font-size:12px;color:var(--muted);font-weight:800;letter-spacing:.6px;display:flex;justify-content:space-between;gap:8px}
+.gh{margin:14px 0 0}
+.v-land{display:none}
+/* phone held sideways */
+@media(orientation:landscape) and (max-height:540px){
+ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+ header{padding:8px 16px}
+ .logo{font-size:16px}.season{margin-top:2px}
+ main{padding:8px 14px 14px}
+ .hero{padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:18px;align-items:center}
+ .hero h1{font-size:18px}
+ .hero>.eyebrow,.hero>.row{grid-column:1}
+ .herogrid{grid-column:2;grid-row:1/3;margin-top:0;gap:8px;grid-template-columns:minmax(0,1fr)}
+ .dock{padding:6px 0}
+ .tab{min-height:36px;padding:7px 10px}
+ .panel{padding:12px;margin-bottom:10px}
+ .grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+ .gg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .v-port{display:none}.v-land{display:inline}
+ .pitch{flex-direction:row-reverse;justify-content:space-around;min-height:280px;padding:8px 6px;background:repeating-linear-gradient(90deg,#17633e 0 56px,#1b7046 56px 112px)}
+ .pitch:after{top:0;bottom:0;left:50%;right:auto;border-top:0;border-left:2px solid #d7eee09a}
+ .box{top:50%;left:auto;transform:translateY(-50%);width:11%;height:44%}
+ .box.t{top:50%;right:-2px}.box.b{bottom:auto;left:-2px}
+ .line{flex:0 1 66px;flex-direction:column;justify-content:space-evenly}
+ .pl{flex:0 1 50px;width:100%;min-height:46px}
+ .ov{align-items:center;padding:8px}
+ .sheet{border-radius:16px;max-height:96vh;max-height:96dvh}
+ .sheet.wide{max-width:860px}
+ .sh{padding:10px 16px 8px}.sf{padding:8px 16px}
+ .sb.live{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:minmax(0,1fr);gap:16px;overflow:hidden;min-height:0}
+ .sb.live>div{overflow:auto;min-height:0}
+ .foot{padding:10px 12px 14px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -537,7 +582,7 @@ function nextTour(c){
 /* ---------- save ---------- */
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1&&(s.club||s.nat))return s}catch(e){}return null}
-const defUI=()=>({tab:'overview',sort:'pos',mseg:'buy',lseg:'table'});
+const defUI=()=>({tab:'overview',sort:'pos',mseg:'buy',lseg:'table',orient:'auto'});
 function fresh(){return{v:1,dv:DATA_V,mode:'club',club:startClub('Barcelona'),nat:null,ui:defUI()}}
 const RENAMED=[['Sheikh Russel KC','Arambagh KS'],['Chittagong Abahani','Chattogram City']];
 function migrate(st){try{let j=JSON.stringify(st);RENAMED.forEach(([a,b])=>{j=j.split(a).join(b)});st=JSON.parse(j)}catch(e){}if(st.dv!==DATA_V)st.pendUpd=true;return st}
@@ -550,7 +595,7 @@ function realBanner(){if(!S.pendUpd)return '';const names=[S.club&&S.club.team,S
 /* ---------- ui helpers ---------- */
 let mt=null;
 function msg(t){const m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(mt);mt=setTimeout(()=>{m.hidden=true},4500)}
-function openSheet(html,locked){$('sheet').innerHTML=html;$('ov').hidden=false;lockSheet=!!locked;document.body.style.overflow='hidden'}
+function openSheet(html,locked,wide){$('sheet').className='sheet'+(wide?' wide':'');$('sheet').innerHTML=html;$('ov').hidden=false;lockSheet=!!locked;document.body.style.overflow='hidden'}
 function closeSheet(){if(rp){clearInterval(rp.t);rp=null}$('ov').hidden=true;$('sheet').innerHTML='';pend=null;lockSheet=false;document.body.style.overflow=''}
 function ask(title,text,yes,fn,danger){pend=fn;openSheet(`<div class="sh"><b style="font-size:16px">${esc(title)}</b></div><div class="sb"><p style="margin:0">${text}</p></div><div class="sf"><button class="btn sec" data-act="close">Cancel</button><button class="btn${danger?' red':''}" data-act="ok">${esc(yes)}</button></div>`)}
 const tagFor=st=>({done:'<span class="tag l">Done</span>',fail:'<span class="tag r">Missed</span>',ok:'<span class="tag l">On track</span>',warn:'<span class="tag a">Over limit</span>',open:'<span class="tag">In progress</span>'})[st];
@@ -558,6 +603,16 @@ const avatar=(p,cls='')=>`<span class="av ${LINE(p.p)} ${cls}">${p.p}</span>`;
 const seg=(act,cur,items)=>`<div class="seg" role="tablist">${items.map(([v,l])=>`<button data-act="${act}" data-v="${v}" class="${v===cur?'on':''}" aria-pressed="${v===cur}">${l}</button>`).join('')}</div>`;
 const resLine=(r,me)=>`<div class="res${me?' me':''}"><div class="t">${bdg(r.h,'sm')}<span>${esc(r.h)}</span></div><b>${r.g?`${r.g[0]}–${r.g[1]}`:'vs'}</b><div class="t r"><span>${esc(r.a)}</span>${bdg(r.a,'sm')}</div></div>${r.p?`<div class="small muted" style="text-align:center;margin:-3px 0 4px">${r.p[0]}–${r.p[1]} on penalties</div>`:''}`;
 function objPanel(list,title){return `<div class="panel"><div class="ph"><h3>${title}</h3></div>${list.map(o=>`<div class="obj"><div class="row"><span>${esc(o.t)}</span>${tagFor(o.st)}</div><div class="bar${o.st==='fail'?' r':o.st==='warn'?' a':''}"><i style="width:${Math.round(clamp(o.pct,0,1)*100)}%"></i></div><div class="small muted" style="margin-top:4px">${esc(o.p)}</div></div>`).join('')}</div>`}
+
+/* starting eleven and substitutes as lists */
+function xiRows(c){const out=[];let i=0;FORMS[c.form].forEach((line,li)=>line.forEach(pos=>out.push({i:i++,pos,li})));return out.sort((a,b)=>b.li-a.li||a.i-b.i).map(o=>({...o,p:P(c,c.xi[o.i])}))}
+function xiList(c,tap){return `<div class="xl">${xiRows(c).map(({i,pos,p})=>{const on=tap&&sel&&sel.k==='s'&&sel.i===i,f=p?fit(p.p,pos):1,cls=f<.8?' awful':f<1?' bad':'',tg=tap?'button':'div',at=tap?` data-act="slot" data-i="${i}"`:'';return `<${tg} class="xr${on?' sel':''}"${at}><span class="ps">${pos}</span><span class="nm">${p?esc(p.n):'<span class="muted">Empty</span>'}</span><b class="${cls.trim()}">${p?Math.round(p.r*f):'–'}</b></${tg}>`}).join('')}</div>`}
+function subList(c){fixBench(c);const b=c.bench.map(id=>P(c,id)).filter(Boolean).sort((a,b)=>LORD[LINE(a.p)]-LORD[LINE(b.p)]||b.r-a.r);return b.length?`<div class="xl">${b.map(p=>`<div class="xr${p.inj?' inj':''}"><span class="ps">${p.p}</span><span class="nm">${esc(p.n)}</span>${p.inj?'<span class="tag r">Inj</span>':`<b>${p.r}</b>`}</div>`).join('')}</div>`:'<p class="small muted" style="margin:4px 0">No substitutes yet.</p>'}
+function lineupPanel(c){fixBench(c);return `<div class="panel"><div class="ph"><h3>Your match squad</h3><button class="btn sec sm" data-act="tab" data-v="tactics">Change line-up</button></div><div class="xs"><div><h4><span>STARTING XI</span><span>${c.form}</span></h4>${xiList(c,false)}</div><div><h4><span>SUBSTITUTES</span><span>${c.bench.length} of ${BENCH_N}</span></h4>${subList(c)}</div></div></div>`}
+function hasNext(c){return isClub(c)?!c.over:!!natNext(c)}
+function screenPanel(){const app=window.AndroidApp&&AndroidApp.setOrientation;const fs=!app&&document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock;
+ return `<div class="panel"><div class="ph"><h3>Screen</h3></div>${app?`${seg('orient',S.ui.orient,[['auto','Follow phone'],['landscape','Sideways'],['portrait','Upright']])}<p class="small muted" style="margin:8px 0 0">Sideways keeps the game turned even when your phone's auto-rotate is off.</p>`:`<p class="small muted" style="margin:0 0 ${fs?'10px':'0'}">Turn your phone sideways to play in landscape. Auto-rotate needs to be on.</p>${fs?`<button class="btn sec sm" data-act="fsland">${document.fullscreenElement?'Leave full screen':'Play sideways in full screen'}</button>`:''}`}</div>`}
+function applyOrient(){try{if(window.AndroidApp&&AndroidApp.setOrientation)AndroidApp.setOrientation(S.ui.orient||'auto')}catch(e){}}
 
 /* ---------- render ---------- */
 function render(){
@@ -607,7 +662,7 @@ function nextMatchPanel(c){
   return `<div class="panel"><div class="ph"><h3>${nx?'Next match':isClub(c)?'Season complete':'Tournament'}</h3><span class="eyebrow">${label||(isClub(c)?'SEASON '+seasonLabel(c.season):String(c.year))}</span></div>${body}${last}</div>`;
 }
 function vOverview(c){
-  const left=nextMatchPanel(c)+objPanel(isClub(c)?clubObjView(c):natObjView(c),isClub(c)?'Manager objectives':'Tournament objectives');
+  const left=nextMatchPanel(c)+(hasNext(c)&&pool(c).length?lineupPanel(c):'')+objPanel(isClub(c)?clubObjView(c):natObjView(c),isClub(c)?'Manager objectives':'Tournament objectives');
   let right;
   if(isClub(c)){const L=LEAGUES[c.lg],tb=table(c),pos=tb.findIndex(t=>t.n===c.team)+1;
     right=`<div class="panel"><div class="ph"><h3>Club finances</h3></div><div class="stats"><div class="stat"><strong><bdi>${esc(L.cur)}</bdi></strong><span>Club currency</span></div><div class="stat"><strong>${money(c,wageBill(c))}</strong><span>Weekly wages</span></div><div class="stat"><strong>${c.results.length?ord(pos):'–'}</strong><span>League position</span></div></div><p class="small muted" style="margin:10px 0 0">Match income: ${money(c,c.inc.h)} at home, ${money(c,c.inc.a)} away, plus a bonus for each win. Wages are paid every matchday.</p></div>`;
@@ -616,7 +671,7 @@ function vOverview(c){
   }
   if(c.last)right+=`<div class="panel"><div class="ph"><h3>Latest results</h3><span class="small muted">${esc(c.last.comp.split(' · ').pop())}</span></div>${c.last.list.map(r=>resLine(r,r.h===c.team||r.a===c.team)).join('')}</div>`;
   right+=`<div class="panel"><div class="ph"><h3>${isClub(c)?'Club news':'Team news'}</h3></div><ul class="news">${c.news.slice(0,6).map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>
-  <div style="text-align:right;margin-bottom:12px"><button class="btn red sm" data-act="reset">Restart this career</button></div>`;
+  ${screenPanel()}<div style="text-align:right;margin-bottom:12px"><button class="btn red sm" data-act="reset">Restart this career</button></div>`;
   return `<div class="grid2"><div>${left}</div><div>${right}</div></div>`;
 }
 function groupMini(c){const t=gtable(c,0);return `<div class="panel"><div class="ph"><h3>Group A</h3></div>${gTableHTML(c,t)}</div>`}
@@ -625,8 +680,12 @@ function gTableHTML(c,t){return `<table><thead><tr><th class="i">#</th><th class
 function vSquad(c){
   const list=pool(c).slice(),srt=S.ui.sort;
   list.sort(srt==='rating'?(a,b)=>b.r-a.r:srt==='goals'?(a,b)=>b.g-a.g||b.r-a.r:(a,b)=>LORD[LINE(a.p)]-LORD[LINE(b.p)]||TPL.indexOf(a.p)-TPL.indexOf(b.p)||b.r-a.r);
-  const rows=list.map(p=>{const inXI=c.xi.includes(p.id),gain=p.r-p.st;return `<button class="prow" data-act="player" data-id="${p.id}">${avatar(p)}<span class="info"><span class="nm">${esc(p.n)}</span><span class="sub">Age ${p.a} · ${p.g} goal${p.g===1?'':'s'} · ${p.ap} app${p.ap===1?'':'s'}</span>${p.inj?`<span class="tag r" style="margin-top:3px">Injured · ${p.inj}</span>`:inXI?'<span class="tag l" style="margin-top:3px">Starting XI</span>':(c.bench||[]).includes(p.id)?'<span class="tag" style="margin-top:3px">Bench</span>':''}</span><span class="rt">${p.r}${gain>0?`<small>+${gain}</small>`:''}</span></button>`}).join('');
-  return `<div class="panel"><div class="ph"><h3>${isClub(c)?'First-team squad':'Called-up squad'}</h3><span class="small muted">${list.length} players · ${c.form}</span></div>${seg('sort',srt,[['pos','Position'],['rating','Rating'],['goals','Goals']])}<div style="margin-top:4px">${rows||'<p class="muted">No players called up yet. Open Call-ups to pick your squad.</p>'}</div>${isClub(c)?'':'<p class="small muted" style="margin:8px 0 0">Change who is in the squad from the Call-ups tab.</p>'}</div>`;
+  const row=p=>{const inXI=c.xi.includes(p.id),gain=p.r-p.st;return `<button class="prow" data-act="player" data-id="${p.id}">${avatar(p)}<span class="info"><span class="nm">${esc(p.n)}</span><span class="sub">Age ${p.a} · ${p.g} goal${p.g===1?'':'s'} · ${p.ap} app${p.ap===1?'':'s'}</span>${p.inj?`<span class="tag r" style="margin-top:3px">Injured · ${p.inj}</span>`:inXI?'<span class="tag l" style="margin-top:3px">Starting XI</span>':(c.bench||[]).includes(p.id)?'<span class="tag" style="margin-top:3px">Bench</span>':''}</span><span class="rt">${p.r}${gain>0?`<small>+${gain}</small>`:''}</span></button>`};
+  let rows;
+  if(srt==='xi'){fixBench(c);const onp=c.xi.filter(id=>id!==null),bn=c.bench,grp=(t,ps)=>ps.length?`<div class="gh"><span>${t}</span><span>${ps.length}</span></div>${ps.map(row).join('')}`:'';
+    rows=grp('STARTING XI',xiRows(c).map(o=>o.p).filter(Boolean))+grp('SUBSTITUTES',bn.map(id=>P(c,id)).filter(Boolean))+grp('RESERVES',list.filter(p=>!onp.includes(p.id)&&!bn.includes(p.id)))}
+  else rows=list.map(row).join('');
+  return `<div class="panel"><div class="ph"><h3>${isClub(c)?'First-team squad':'Called-up squad'}</h3><span class="small muted">${list.length} players · ${c.form}</span></div>${seg('sort',srt,[['pos','Position'],['rating','Rating'],['goals','Goals'],['xi','Line-up']])}<div style="margin-top:4px">${rows||'<p class="muted">No players called up yet. Open Call-ups to pick your squad.</p>'}</div>${isClub(c)?'':'<p class="small muted" style="margin:8px 0 0">Change who is in the squad from the Call-ups tab.</p>'}</div>`;
 }
 function playerSheet(c,id){
   const p=P(c,id);if(!p)return;const k=K(c),gain=p.r-p.st;
@@ -648,14 +707,15 @@ function vTactics(c){
   const bench=c.bench.map(id=>P(c,id)).filter(Boolean).sort(byLine);
   const res=pool(c).filter(p=>!c.xi.includes(p.id)&&!c.bench.includes(p.id)).sort(byLine);
   const bh=bench.map(p=>card(p,'b')).join(''),rh=res.map(p=>card(p,'r')).join('');
-  const hint=sel?(sel.k==='s'?'Now tap another position, a bench player or a reserve to swap.':sel.k==='b'?'Now tap a position on the pitch or a reserve to swap.':'Now tap a position on the pitch or a bench player to swap.'):'Tap a player, then tap another player to swap them. You can swap between the pitch, the bench and the reserves.';
+  const hint=sel?(sel.k==='s'?'Now tap another starter, a substitute or a reserve to swap.':sel.k==='b'?'Now tap a starter or a reserve to swap.':'Now tap a starter or a substitute to swap.'):'Tap a player, then tap another player to swap them. You can swap between the starting XI, the substitutes and the reserves.';
   return `<div class="grid2"><div><div class="panel"><div class="ph"><h3>Formation</h3><span class="eyebrow">TOP-DOWN VIEW</span></div>
    <div class="ctrl"><select id="formation" data-ch="form" aria-label="Formation">${Object.keys(FORMS).map(f=>`<option${f===c.form?' selected':''}>${f}</option>`).join('')}</select><button class="btn sec" data-act="bestxi">Best XI</button></div>
    <div style="margin-top:8px">${seg('ment',String(c.ment),[['0','Defensive'],['1','Balanced'],['2','Attacking']])}</div>
    <div class="stats" style="margin-top:8px"><div class="stat"><strong>${Math.round(s.att)}</strong><span>Attack</span></div><div class="stat"><strong>${Math.round(s.mid)}</strong><span>Midfield</span></div><div class="stat"><strong>${Math.round(s.def)}</strong><span>Defence</span></div></div>
    <div class="pitch" id="pitch"><div class="box t"></div><div class="box b"></div>${pitch}</div>
-   <div class="notice">Your goalkeeper is at the bottom and your team attacks upwards. ${hint} Orange or red numbers mean a player is out of position.</div></div></div>
-   <div><div class="panel"><div class="ph"><h3>Bench</h3><span class="small muted">${bench.length} of ${BENCH_N} substitutes</span></div><div class="bench">${bh||'<p class="muted small">No substitutes available.</p>'}</div></div>
+   <div class="notice"><span class="v-port">Your goalkeeper is at the bottom and your team attacks upwards.</span><span class="v-land">Your goalkeeper is on the left and your team attacks to the right.</span> ${hint} Orange or red numbers mean a player is out of position.</div></div></div>
+   <div><div class="panel"><div class="ph"><h3>Starting XI</h3><span class="small muted">${c.xi.filter(x=>x!==null).length} of 11 players</span></div>${xiList(c,true)}</div>
+   <div class="panel"><div class="ph"><h3>Substitutes</h3><span class="small muted">${bench.length} of ${BENCH_N} on the bench</span></div><div class="bench">${bh||'<p class="muted small">No substitutes available.</p>'}</div></div>
    <div class="panel"><div class="ph"><h3>Reserves</h3><span class="small muted">${res.length} player${res.length===1?'':'s'}</span></div><p class="small muted" style="margin:0 0 8px">Not in today's match squad.</p><div class="bench">${rh||'<p class="muted small">No other players.</p>'}</div></div></div></div>`;
 }
 
@@ -703,9 +763,9 @@ function histHTML(c){if(!c.hist.length)return `<p class="small muted" style="mar
 function replay(last,animate){
   const r=last.res;
   openSheet(`<div class="sh"><div class="eyebrow">${esc(last.comp.toUpperCase())}</div>${last.venue?`<div class="small muted" style="margin-top:3px">${esc(last.venue)}</div>`:''}</div>
-  <div class="sb"><div class="score"><div class="side">${bdg(last.h,'lg')}<span>${esc(last.h)}</span></div><div><div class="sc" id="msc">0–0</div><div class="clock" id="mclk">0'</div></div><div class="side">${bdg(last.a,'lg')}<span>${esc(last.a)}</span></div></div>
-  <div class="bar" style="margin:12px 0"><i id="mbar" style="width:0"></i></div><div id="mst" hidden></div><div class="feed" id="mfeed"></div></div>
-  <div class="sf"><button class="btn sec" data-act="mskip" id="mskip">Skip to full time</button><button class="btn" data-act="mdone" id="mdone" hidden>Continue</button></div>`,true);
+  <div class="sb live"><div><div class="score"><div class="side">${bdg(last.h,'lg')}<span>${esc(last.h)}</span></div><div><div class="sc" id="msc">0–0</div><div class="clock" id="mclk">0'</div></div><div class="side">${bdg(last.a,'lg')}<span>${esc(last.a)}</span></div></div>
+  <div class="bar" style="margin:12px 0"><i id="mbar" style="width:0"></i></div><div id="mst" hidden></div></div><div><div class="feed" id="mfeed"></div></div></div>
+  <div class="sf"><button class="btn sec" data-act="mskip" id="mskip">Skip to full time</button><button class="btn" data-act="mdone" id="mdone" hidden>Continue</button></div>`,true,true);
   const end=r.ev[r.ev.length-1].m;
   rp={r,last,i:0,min:-1,end,t:null};
   if(animate)rp.t=setInterval(()=>step(false),110);else step(true);
@@ -802,6 +862,8 @@ const ACT={
   reserve:d=>{tapReserve(cur(),+d.id);render()},
   bestxi:()=>{const c=cur();autoXI(c);sel=null;save();render();msg('Best available XI picked.')},
   ment:d=>{cur().ment=+d.v;save();render()},
+  orient:d=>{S.ui.orient=d.v;save();applyOrient();render();msg(d.v==='landscape'?'The game now stays sideways.':d.v==='portrait'?'The game now stays upright.':'The game now turns with your phone.')},
+  fsland:()=>{if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>msg('Your browser could not turn the screen. Turn your phone sideways instead.'))},
   sort:d=>{S.ui.sort=d.v;save();render()},
   mseg:d=>{S.ui.mseg=d.v;save();render()},
   lseg:d=>{S.ui.lseg=d.v;save();render()},
@@ -841,8 +903,9 @@ function boot(d){
   if(S.mode==='nat'&&!S.nat)S.mode='club';
   if(!S.club&&!S.nat)S.club=startClub('Barcelona');
   if(S.mode==='club'&&!S.club){S.mode='nat'}
-  save();render();
+  save();applyOrient();render();
 }
+document.addEventListener('fullscreenchange',()=>{if(S&&S.ui.tab==='overview')render()});
 if(hot&&hot.snapshot)hot.snapshot(()=>S);
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
 }

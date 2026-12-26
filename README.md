@@ -6,12 +6,14 @@ A football manager game that runs in any web browser. No install, no sign-in, an
 
 1. Open `index.html` in a browser (or use the GitHub Pages link for this repository).
 2. **Pick a team.** Choose a club from 7 leagues. Each club has its own currency, budget and home stadium. Tap **Switch career type** to manage a national team instead.
-3. **Set up your team.** In **Tactics**, pick a formation (4-3-3, 4-2-3-1, 4-4-2 or 3-5-2) and a playing style. You get 11 players on the pitch, a bench of 7 substitutes and a list of reserves. Tap a player, then tap another player to swap them between the pitch, the bench and the reserves.
+3. **Set up your team.** In **Tactics**, pick a formation (4-3-3, 4-2-3-1, 4-4-2 or 3-5-2) and a playing style. You get your starting XI on the pitch and as a list, 7 substitutes in their own list, and the rest of the squad as reserves. Tap a player, then tap another player to swap them. The Overview tab shows your starting XI and substitutes before each match, and the Squad tab can be sorted by line-up.
 4. **Play matches.** Press **Play match** on the Overview tab to watch live minute-by-minute commentary. Results update the league table, the club's money and the season objectives.
 5. **Transfers.** Buy and sell players with the club's budget. National teams pick 23 players in **Call-ups** and play a tournament: groups, quarter-finals, semi-finals and a final.
 6. **Next season.** After the last match you get a season review and can start the next season. Young players improve as they play.
 
 Progress is saved in the browser on the device you play on.
+
+The game works with the phone held upright or sideways. Sideways, the pitch turns so your goalkeeper is on the left, and screens sit side by side. In the Android app, the **Screen** box at the bottom of the Overview tab can keep the game sideways even when auto-rotate is off.
 
 ## Notes
 
