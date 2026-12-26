@@ -6,7 +6,7 @@ A football manager game that runs in any web browser. No install, no sign-in, an
 
 1. Open `index.html` in a browser (or use the GitHub Pages link for this repository).
 2. **Pick a team.** Choose a club from 7 leagues. Each club has its own currency, budget and home stadium. Tap **Switch career type** to manage a national team instead.
-3. **Set up your team.** In **Tactics**, pick a formation (4-3-3, 4-2-3-1, 4-4-2 or 3-5-2) and a playing style. Tap a player, then tap another player or a substitute to swap them.
+3. **Set up your team.** In **Tactics**, pick a formation (4-3-3, 4-2-3-1, 4-4-2 or 3-5-2) and a playing style. You get 11 players on the pitch, a bench of 7 substitutes and a list of reserves. Tap a player, then tap another player to swap them between the pitch, the bench and the reserves.
 4. **Play matches.** Press **Play match** on the Overview tab to watch live minute-by-minute commentary. Results update the league table, the club's money and the season objectives.
 5. **Transfers.** Buy and sell players with the club's budget. National teams pick 23 players in **Call-ups** and play a tournament: groups, quarter-finals, semi-finals and a final.
 6. **Next season.** After the last match you get a season review and can start the next season. Young players improve as they play.

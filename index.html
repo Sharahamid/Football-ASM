@@ -312,9 +312,11 @@ function strength(c){const sl=slotsOf(c.form),t=[0,0,0],w=[0,0,0];sl.forEach((po
 const myLevel=c=>{const s=strength(c);return (s.att+s.mid+s.def)/3};
 function bestFor(c,slot,taken,list){let best=null,bv=-1;for(const p of list){if(taken.has(p.id)||p.inj)continue;const v=p.r*fit(p.p,slot);if(v>bv){bv=v;best=p}}return best}
 function slotOrder(sl){return sl.map((p,i)=>i).sort((a,b)=>PRIO.indexOf(GRP[sl[a]])-PRIO.indexOf(GRP[sl[b]]))}
-function autoXI(c){const sl=slotsOf(c.form),list=pool(c),taken=new Set(),xi=Array(sl.length).fill(null);for(const i of slotOrder(sl)){const b=bestFor(c,sl[i],taken,list);if(b){xi[i]=b.id;taken.add(b.id)}}c.xi=xi}
+function autoXI(c){const sl=slotsOf(c.form),list=pool(c),taken=new Set(),xi=Array(sl.length).fill(null);for(const i of slotOrder(sl)){const b=bestFor(c,sl[i],taken,list);if(b){xi[i]=b.id;taken.add(b.id)}}c.xi=xi;c.bench=[];fixBench(c)}
 function remapXI(c,oldIds){const sl=slotsOf(c.form),old=oldIds.map(id=>P(c,id)).filter(p=>p&&!p.inj),taken=new Set(),xi=Array(sl.length).fill(null);for(const i of slotOrder(sl)){const b=bestFor(c,sl[i],taken,old)||bestFor(c,sl[i],taken,pool(c));if(b){xi[i]=b.id;taken.add(b.id)}}c.xi=xi}
-function ensureXI(c){const sl=slotsOf(c.form),list=pool(c),ids=new Set(list.map(p=>p.id));const taken=new Set();const out=[];c.xi=c.xi.map(id=>{const p=P(c,id);if(p&&!p.inj&&ids.has(id)&&!taken.has(id)){taken.add(id);return id}return null});c.xi.forEach((id,i)=>{if(id===null){const b=bestFor(c,sl[i],taken,list);if(b){c.xi[i]=b.id;taken.add(b.id);out.push(b.n)}}});return out}
+function ensureXI(c){const sl=slotsOf(c.form),list=pool(c),ids=new Set(list.map(p=>p.id));const taken=new Set();const out=[];c.xi=c.xi.map(id=>{const p=P(c,id);if(p&&!p.inj&&ids.has(id)&&!taken.has(id)){taken.add(id);return id}return null});const bl=(c.bench||[]).map(id=>P(c,id)).filter(Boolean);c.xi.forEach((id,i)=>{if(id===null){const b=bestFor(c,sl[i],taken,bl)||bestFor(c,sl[i],taken,list);if(b){c.xi[i]=b.id;taken.add(b.id);out.push(b.n)}}});fixBench(c);return out}
+const BENCH_N=7;
+function fixBench(c){const list=pool(c),ids=new Set(list.map(p=>p.id)),xi=new Set(c.xi.filter(x=>x!==null)),seen=new Set();c.bench=(c.bench||[]).filter(id=>{if(!ids.has(id)||xi.has(id)||seen.has(id))return false;seen.add(id);return true}).slice(0,BENCH_N);if(c.bench.length<BENCH_N){const rest=list.filter(p=>!xi.has(p.id)&&!seen.has(p.id)).sort((a,b)=>(a.inj>0)-(b.inj>0)||b.r-a.r);if(!c.bench.some(id=>P(c,id).p==='GK')){const g=rest.find(p=>p.p==='GK'&&!p.inj);if(g){c.bench.push(g.id);seen.add(g.id)}}for(const p of rest){if(c.bench.length>=BENCH_N)break;if(!seen.has(p.id)){c.bench.push(p.id);seen.add(p.id)}}}}
 
 /* ---------- fixtures & tables ---------- */
 function roundRobin(list){const t=list.slice();if(t.length%2)t.push(null);const n=t.length,rounds=[];for(let r=0;r<n-1;r++){const pr=[];for(let i=0;i<n/2;i++){const a=t[i],b=t[n-1-i];if(a&&b)pr.push((r+i)%2?[b,a]:[a,b])}rounds.push(pr);t.splice(1,0,t.pop())}return rounds.concat(rounds.map(rd=>rd.map(([a,b])=>[b,a])))}
@@ -623,7 +625,7 @@ function gTableHTML(c,t){return `<table><thead><tr><th class="i">#</th><th class
 function vSquad(c){
   const list=pool(c).slice(),srt=S.ui.sort;
   list.sort(srt==='rating'?(a,b)=>b.r-a.r:srt==='goals'?(a,b)=>b.g-a.g||b.r-a.r:(a,b)=>LORD[LINE(a.p)]-LORD[LINE(b.p)]||TPL.indexOf(a.p)-TPL.indexOf(b.p)||b.r-a.r);
-  const rows=list.map(p=>{const inXI=c.xi.includes(p.id),gain=p.r-p.st;return `<button class="prow" data-act="player" data-id="${p.id}">${avatar(p)}<span class="info"><span class="nm">${esc(p.n)}</span><span class="sub">Age ${p.a} · ${p.g} goal${p.g===1?'':'s'} · ${p.ap} app${p.ap===1?'':'s'}</span>${p.inj?`<span class="tag r" style="margin-top:3px">Injured · ${p.inj}</span>`:inXI?'<span class="tag l" style="margin-top:3px">Starting XI</span>':''}</span><span class="rt">${p.r}${gain>0?`<small>+${gain}</small>`:''}</span></button>`}).join('');
+  const rows=list.map(p=>{const inXI=c.xi.includes(p.id),gain=p.r-p.st;return `<button class="prow" data-act="player" data-id="${p.id}">${avatar(p)}<span class="info"><span class="nm">${esc(p.n)}</span><span class="sub">Age ${p.a} · ${p.g} goal${p.g===1?'':'s'} · ${p.ap} app${p.ap===1?'':'s'}</span>${p.inj?`<span class="tag r" style="margin-top:3px">Injured · ${p.inj}</span>`:inXI?'<span class="tag l" style="margin-top:3px">Starting XI</span>':(c.bench||[]).includes(p.id)?'<span class="tag" style="margin-top:3px">Bench</span>':''}</span><span class="rt">${p.r}${gain>0?`<small>+${gain}</small>`:''}</span></button>`}).join('');
   return `<div class="panel"><div class="ph"><h3>${isClub(c)?'First-team squad':'Called-up squad'}</h3><span class="small muted">${list.length} players · ${c.form}</span></div>${seg('sort',srt,[['pos','Position'],['rating','Rating'],['goals','Goals']])}<div style="margin-top:4px">${rows||'<p class="muted">No players called up yet. Open Call-ups to pick your squad.</p>'}</div>${isClub(c)?'':'<p class="small muted" style="margin:8px 0 0">Change who is in the squad from the Call-ups tab.</p>'}</div>`;
 }
 function playerSheet(c,id){
@@ -640,16 +642,21 @@ function vTactics(c){
   const pitch=rows.map(line=>`<div class="line">${line.map(pos=>{const idx=i++,p=P(c,c.xi[idx]),f=p?fit(p.p,pos):1,on=sel&&sel.k==='s'&&sel.i===idx;
     if(!p)return `<button class="pl empty${on?' sel':''}" data-act="slot" data-i="${idx}" aria-label="Empty ${pos} slot"><span class="pp">${pos}</span><b>Empty</b><span class="pr">–</span></button>`;
     return `<button class="pl${on?' sel':''}" data-act="slot" data-i="${idx}" aria-label="${esc(p.n)}, ${pos}"><span class="pp">${pos}</span><b>${esc(surname(p.n))}</b><span class="pr${f<.8?' awful':f<1?' bad':''}">${Math.round(p.r*f)}</span></button>`}).join('')}</div>`).join('');
-  const bench=pool(c).filter(p=>!c.xi.includes(p.id)).sort((a,b)=>LORD[LINE(a.p)]-LORD[LINE(b.p)]||b.r-a.r);
-  const bh=bench.map(p=>`<button class="bc${sel&&sel.k==='b'&&sel.id===p.id?' sel':''}${p.inj?' inj':''}" data-act="bench" data-id="${p.id}">${avatar(p)}<span class="nm">${esc(p.n)}</span>${p.inj?'<span class="tag r">Inj</span>':`<b>${p.r}</b>`}</button>`).join('');
-  const hint=sel?(sel.k==='s'?'Now tap another position or a substitute to swap.':'Now tap a position on the pitch to bring this player in.'):'Tap a player, then tap another player or a substitute to swap them.';
+  fixBench(c);
+  const byLine=(a,b)=>LORD[LINE(a.p)]-LORD[LINE(b.p)]||b.r-a.r;
+  const card=(p,k)=>`<button class="bc${sel&&sel.k===k&&sel.id===p.id?' sel':''}${p.inj?' inj':''}" data-act="${k==='b'?'bench':'reserve'}" data-id="${p.id}">${avatar(p)}<span class="nm">${esc(p.n)}</span>${p.inj?'<span class="tag r">Inj</span>':`<b>${p.r}</b>`}</button>`;
+  const bench=c.bench.map(id=>P(c,id)).filter(Boolean).sort(byLine);
+  const res=pool(c).filter(p=>!c.xi.includes(p.id)&&!c.bench.includes(p.id)).sort(byLine);
+  const bh=bench.map(p=>card(p,'b')).join(''),rh=res.map(p=>card(p,'r')).join('');
+  const hint=sel?(sel.k==='s'?'Now tap another position, a bench player or a reserve to swap.':sel.k==='b'?'Now tap a position on the pitch or a reserve to swap.':'Now tap a position on the pitch or a bench player to swap.'):'Tap a player, then tap another player to swap them. You can swap between the pitch, the bench and the reserves.';
   return `<div class="grid2"><div><div class="panel"><div class="ph"><h3>Formation</h3><span class="eyebrow">TOP-DOWN VIEW</span></div>
    <div class="ctrl"><select id="formation" data-ch="form" aria-label="Formation">${Object.keys(FORMS).map(f=>`<option${f===c.form?' selected':''}>${f}</option>`).join('')}</select><button class="btn sec" data-act="bestxi">Best XI</button></div>
    <div style="margin-top:8px">${seg('ment',String(c.ment),[['0','Defensive'],['1','Balanced'],['2','Attacking']])}</div>
    <div class="stats" style="margin-top:8px"><div class="stat"><strong>${Math.round(s.att)}</strong><span>Attack</span></div><div class="stat"><strong>${Math.round(s.mid)}</strong><span>Midfield</span></div><div class="stat"><strong>${Math.round(s.def)}</strong><span>Defence</span></div></div>
    <div class="pitch" id="pitch"><div class="box t"></div><div class="box b"></div>${pitch}</div>
    <div class="notice">Your goalkeeper is at the bottom and your team attacks upwards. ${hint} Orange or red numbers mean a player is out of position.</div></div></div>
-   <div><div class="panel"><div class="ph"><h3>Substitutes</h3><span class="small muted">${bench.length} players</span></div><div class="bench">${bh||'<p class="muted small">No substitutes available.</p>'}</div></div></div></div>`;
+   <div><div class="panel"><div class="ph"><h3>Bench</h3><span class="small muted">${bench.length} of ${BENCH_N} substitutes</span></div><div class="bench">${bh||'<p class="muted small">No substitutes available.</p>'}</div></div>
+   <div class="panel"><div class="ph"><h3>Reserves</h3><span class="small muted">${res.length} player${res.length===1?'':'s'}</span></div><p class="small muted" style="margin:0 0 8px">Not in today's match squad.</p><div class="bench">${rh||'<p class="muted small">No other players.</p>'}</div></div></div></div>`;
 }
 
 function vTransfers(c){
@@ -743,16 +750,22 @@ function openSummary(c){
 }
 
 /* ---------- actions ---------- */
+function injMsg(p){msg(`${p.n} is injured for ${p.inj} more match${p.inj>1?'es':''}.`)}
+function intoSlot(c,i,id,from){const p=P(c,id);if(p&&p.inj){injMsg(p);return}const out=c.xi[i];c.xi[i]=id;if(from==='b'){const j=c.bench.indexOf(id);if(out!==null&&out!==undefined)c.bench[j]=out;else c.bench.splice(j,1)}fixBench(c);save()}
 function tapSlot(c,i){
   if(!sel){sel={k:'s',i};return}
   if(sel.k==='s'){if(sel.i!==i){const t=c.xi[i];c.xi[i]=c.xi[sel.i];c.xi[sel.i]=t;save()}sel=null;return}
-  const p=P(c,sel.id);if(p&&p.inj){msg(`${p.n} is injured for ${p.inj} more match${p.inj>1?'es':''}.`);sel=null;return}
-  c.xi[i]=sel.id;sel=null;save();
+  intoSlot(c,i,sel.id,sel.k);sel=null;
 }
 function tapBench(c,id){
-  const p=P(c,id);
-  if(sel&&sel.k==='s'){if(p.inj){msg(`${p.n} is injured for ${p.inj} more match${p.inj>1?'es':''}.`);sel=null;return}c.xi[sel.i]=id;sel=null;save();return}
+  if(sel&&sel.k==='s'){intoSlot(c,sel.i,id,'b');sel=null;return}
+  if(sel&&sel.k==='r'){const j=c.bench.indexOf(id);c.bench[j]=sel.id;sel=null;fixBench(c);save();return}
   sel=sel&&sel.k==='b'&&sel.id===id?null:{k:'b',id};
+}
+function tapReserve(c,id){
+  if(sel&&sel.k==='s'){intoSlot(c,sel.i,id,'r');sel=null;return}
+  if(sel&&sel.k==='b'){const j=c.bench.indexOf(sel.id);c.bench[j]=id;sel=null;fixBench(c);save();return}
+  sel=sel&&sel.k==='r'&&sel.id===id?null:{k:'r',id};
 }
 function doSell(c,id){
   const p=P(c,id);if(!p)return;
@@ -786,6 +799,7 @@ const ACT={
   simrest:()=>simRest(cur()),
   slot:d=>{tapSlot(cur(),+d.i);render()},
   bench:d=>{tapBench(cur(),+d.id);render()},
+  reserve:d=>{tapReserve(cur(),+d.id);render()},
   bestxi:()=>{const c=cur();autoXI(c);sel=null;save();render();msg('Best available XI picked.')},
   ment:d=>{cur().ment=+d.v;save();render()},
   sort:d=>{S.ui.sort=d.v;save();render()},
