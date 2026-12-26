@@ -15,7 +15,10 @@ Progress is saved in the browser on the device you play on.
 
 ## Notes
 
-- Club and national team names and stadiums are real. Player names are made up, except a few in the starting Barcelona squad.
+- Club and national team names and stadiums are real.
+- Players are the real 2026/27 squads (as of December 2026), with ratings worked out from FootballTransfers skill scores. Squads come from FootballTransfers, UEFA, Wikipedia and ESPN. Bangladesh club ratings and ages are estimates.
+- The Bangladesh league follows the 2026/27 Bangladesh Football League: Arambagh KS and Chattogram City replace Sheikh Russel KC and Chittagong Abahani, which are not in the league this season.
+- Older saved games keep working. The game offers a one-tap swap to the real players.
 - No club badges or logos are used. Teams are shown with simple colour circles.
 
 ## Android app
