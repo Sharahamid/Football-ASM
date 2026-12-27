@@ -611,7 +611,10 @@ function subList(c){fixBench(c);const b=c.bench.map(id=>P(c,id)).filter(Boolean)
 function lineupPanel(c){fixBench(c);return `<div class="panel"><div class="ph"><h3>Your match squad</h3><button class="btn sec sm" data-act="tab" data-v="tactics">Change line-up</button></div><div class="xs"><div><h4><span>STARTING XI</span><span>${c.form}</span></h4>${xiList(c,false)}</div><div><h4><span>SUBSTITUTES</span><span>${c.bench.length} of ${BENCH_N}</span></h4>${subList(c)}</div></div></div>`}
 function hasNext(c){return isClub(c)?!c.over:!!natNext(c)}
 function screenPanel(){const app=window.AndroidApp&&AndroidApp.setOrientation;const fs=!app&&document.fullscreenEnabled&&screen.orientation&&screen.orientation.lock;
- return `<div class="panel"><div class="ph"><h3>Screen</h3></div>${app?`${seg('orient',S.ui.orient,[['auto','Follow phone'],['landscape','Sideways'],['portrait','Upright']])}<p class="small muted" style="margin:8px 0 0">Sideways keeps the game turned even when your phone's auto-rotate is off.</p>`:`<p class="small muted" style="margin:0 0 ${fs?'10px':'0'}">Turn your phone sideways to play in landscape. Auto-rotate needs to be on.</p>${fs?`<button class="btn sec sm" data-act="fsland">${document.fullscreenElement?'Leave full screen':'Play sideways in full screen'}</button>`:''}`}</div>`}
+ return `<div class="panel"><div class="ph"><h3>Screen</h3></div>${app?`${seg('orient',S.ui.orientSet?S.ui.orient:'landscape',[['landscape','Sideways'],['auto','Follow phone'],['portrait','Upright']])}<p class="small muted" style="margin:8px 0 0">${!S.ui.orientSet||S.ui.orient==='landscape'?'Tapping any tab turns the game sideways, even with your phone upright. Choose Follow phone or Upright to stop this.':S.ui.orient==='auto'?'The game turns with your phone. Tabs no longer turn it sideways.':'The game stays upright. Tabs no longer turn it sideways.'}</p>`:`<p class="small muted" style="margin:0 0 ${fs?'10px':'0'}">${fs?'On a phone, tapping a tab turns the game sideways in full screen. If your browser does not allow it, turn your phone sideways with auto-rotate on.':'Turn your phone sideways to play in landscape. Auto-rotate needs to be on.'}</p>${fs?`<button class="btn sec sm" data-act="fsland">${document.fullscreenElement?'Leave full screen':'Play sideways in full screen'}</button>`:''}`}</div>`}
+function sideTab(){const o=S.ui.orient;if(S.ui.orientSet&&o!=='landscape')return;
+ if(window.AndroidApp&&AndroidApp.setOrientation){S.ui.orient='landscape';try{AndroidApp.setOrientation('landscape')}catch(e){}return}
+ try{if(document.fullscreenEnabled&&!document.fullscreenElement&&screen.orientation&&screen.orientation.lock&&matchMedia('(pointer:coarse)').matches)document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}}
 function applyOrient(){try{if(window.AndroidApp&&AndroidApp.setOrientation)AndroidApp.setOrientation(S.ui.orient||'auto')}catch(e){}}
 
 /* ---------- render ---------- */
@@ -848,7 +851,7 @@ function changeTeam(name){
 const ACT={
   realupd:()=>{if(S.club)useReal(S.club);if(S.nat)useReal(S.nat);S.dv=DATA_V;S.pendUpd=false;sel=null;save();render();msg('Done! Your teams now have the real 2026/27 players.')},
   realkeep:()=>{S.dv=DATA_V;S.pendUpd=false;save();render();msg('No problem. You kept your current players.')},
-  tab:d=>{S.ui.tab=d.v;sel=null;save();render();window.scrollTo({top:Math.min(window.scrollY,$('hero').offsetHeight+12)})},
+  tab:d=>{S.ui.tab=d.v;sel=null;sideTab();save();render();window.scrollTo({top:Math.min(window.scrollY,$('hero').offsetHeight+12)})},
   play:()=>{const c=cur();isClub(c)?playClub(c):playNat(c)},
   report:()=>{const c=cur();if(c.last)replay(c.last,false)},
   mskip:()=>step(true),
@@ -862,7 +865,7 @@ const ACT={
   reserve:d=>{tapReserve(cur(),+d.id);render()},
   bestxi:()=>{const c=cur();autoXI(c);sel=null;save();render();msg('Best available XI picked.')},
   ment:d=>{cur().ment=+d.v;save();render()},
-  orient:d=>{S.ui.orient=d.v;save();applyOrient();render();msg(d.v==='landscape'?'The game now stays sideways.':d.v==='portrait'?'The game now stays upright.':'The game now turns with your phone.')},
+  orient:d=>{S.ui.orient=d.v;S.ui.orientSet=true;save();applyOrient();render();msg(d.v==='landscape'?'The game now stays sideways.':d.v==='portrait'?'The game now stays upright.':'The game now turns with your phone.')},
   fsland:()=>{if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>msg('Your browser could not turn the screen. Turn your phone sideways instead.'))},
   sort:d=>{S.ui.sort=d.v;save();render()},
   mseg:d=>{S.ui.mseg=d.v;save();render()},

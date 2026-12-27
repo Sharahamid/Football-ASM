@@ -13,7 +13,7 @@ A football manager game that runs in any web browser. No install, no sign-in, an
 
 Progress is saved in the browser on the device you play on.
 
-The game works with the phone held upright or sideways. Sideways, the pitch turns so your goalkeeper is on the left, and screens sit side by side. In the Android app, the **Screen** box at the bottom of the Overview tab can keep the game sideways even when auto-rotate is off.
+The game works with the phone held upright or sideways. Sideways, the pitch turns so your goalkeeper is on the left, and screens sit side by side. In the Android app, tapping any tab turns the game sideways, even with the phone upright. The **Screen** box at the bottom of the Overview tab can change this to Follow phone or Upright.
 
 ## Notes
 
