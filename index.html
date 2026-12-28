@@ -179,7 +179,7 @@ td.i.up{border-left-color:var(--lime)}td.i.dn{border-left-color:var(--red)}
 @media(min-width:520px){.xs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .xs h4,.gh{margin:6px 0 2px;font-size:12px;color:var(--muted);font-weight:800;letter-spacing:.6px;display:flex;justify-content:space-between;gap:8px}
 .gh{margin:14px 0 0}
-.v-land{display:none}
+
 /* phone held sideways */
 @media(orientation:landscape) and (max-height:540px){
  body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
@@ -195,13 +195,10 @@ td.i.up{border-left-color:var(--lime)}td.i.dn{border-left-color:var(--red)}
  .panel{padding:12px;margin-bottom:10px}
  .grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
  .gg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
- .v-port{display:none}.v-land{display:inline}
- .pitch{flex-direction:row-reverse;justify-content:space-around;min-height:280px;padding:8px 6px;background:repeating-linear-gradient(90deg,#17633e 0 56px,#1b7046 56px 112px)}
- .pitch:after{top:0;bottom:0;left:50%;right:auto;border-top:0;border-left:2px solid #d7eee09a}
- .box{top:50%;left:auto;transform:translateY(-50%);width:11%;height:44%}
- .box.t{top:50%;right:-2px}.box.b{bottom:auto;left:-2px}
- .line{flex:0 1 66px;flex-direction:column;justify-content:space-evenly}
- .pl{flex:0 1 50px;width:100%;min-height:46px}
+
+ .pitch{min-height:330px;padding:10px 4px;gap:5px;background:repeating-linear-gradient(0deg,#17633e 0 46px,#1b7046 46px 92px)}
+ .pitch:before{width:70px;height:70px}
+ .pl{flex:0 1 56px;min-height:48px;padding:2px}
  .ov{align-items:center;padding:8px}
  .sheet{border-radius:16px;max-height:96vh;max-height:96dvh}
  .sheet.wide{max-width:860px}
@@ -716,7 +713,7 @@ function vTactics(c){
    <div style="margin-top:8px">${seg('ment',String(c.ment),[['0','Defensive'],['1','Balanced'],['2','Attacking']])}</div>
    <div class="stats" style="margin-top:8px"><div class="stat"><strong>${Math.round(s.att)}</strong><span>Attack</span></div><div class="stat"><strong>${Math.round(s.mid)}</strong><span>Midfield</span></div><div class="stat"><strong>${Math.round(s.def)}</strong><span>Defence</span></div></div>
    <div class="pitch" id="pitch"><div class="box t"></div><div class="box b"></div>${pitch}</div>
-   <div class="notice"><span class="v-port">Your goalkeeper is at the bottom and your team attacks upwards.</span><span class="v-land">Your goalkeeper is on the left and your team attacks to the right.</span> ${hint} Orange or red numbers mean a player is out of position.</div></div></div>
+   <div class="notice">Your goalkeeper is at the bottom and your team attacks upwards. ${hint} Orange or red numbers mean a player is out of position.</div></div></div>
    <div><div class="panel"><div class="ph"><h3>Starting XI</h3><span class="small muted">${c.xi.filter(x=>x!==null).length} of 11 players</span></div>${xiList(c,true)}</div>
    <div class="panel"><div class="ph"><h3>Substitutes</h3><span class="small muted">${bench.length} of ${BENCH_N} on the bench</span></div><div class="bench">${bh||'<p class="muted small">No substitutes available.</p>'}</div></div>
    <div class="panel"><div class="ph"><h3>Reserves</h3><span class="small muted">${res.length} player${res.length===1?'':'s'}</span></div><p class="small muted" style="margin:0 0 8px">Not in today's match squad.</p><div class="bench">${rh||'<p class="muted small">No other players.</p>'}</div></div></div></div>`;
